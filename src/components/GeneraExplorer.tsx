@@ -36,10 +36,10 @@ export default function GeneraExplorer({ items, onSelect }: Props) {
   return (
     <section>
       <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">Taxonomy</p>
-        <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-          Twenty-four genera, evenly surveyed
-        </h2>
+        <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Genera</h2>
+        <p className="mt-1 text-sm text-soft">
+          {stats.length} genera in the dataset. Tap a card to browse its images.
+        </p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {stats.map((g, i) => (

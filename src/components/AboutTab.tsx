@@ -19,9 +19,8 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
   return (
     <section className="max-w-2xl space-y-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">Provenance</p>
         <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-          Where this data comes from
+          Dataset source and licensing
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-soft">
           This dashboard visualizes 1,000 mushroom photographs sourced from{" "}

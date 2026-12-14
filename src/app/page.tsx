@@ -35,20 +35,20 @@ const TABS: { id: Tab; label: string }[] = [
 
 const HEADINGS: Record<Tab, { title: string; sub: string }> = {
   overview: {
-    title: "A field survey of 1,000 fungi",
-    sub: "Research-grade photographs from iNaturalist, sorted by genus and measured.",
+    title: "Overview",
+    sub: "Summary statistics and charts for the image dataset.",
   },
   gallery: {
-    title: "The collection",
-    sub: "Every photograph in the dataset. Filter by genus, search, or sort.",
+    title: "Gallery",
+    sub: "Browse all images. Filter by genus, search, or sort.",
   },
   genera: {
-    title: "Twenty-four genera",
-    sub: "Tap a genus to open its images in the gallery.",
+    title: "Genera",
+    sub: "Per-genus statistics. Tap a genus to view its images.",
   },
   about: {
-    title: "Where this data comes from",
-    sub: "Sources, licences, and what this dashboard is — and is not.",
+    title: "About",
+    sub: "Dataset source, licensing, and disclaimer.",
   },
 };
 
@@ -94,13 +94,10 @@ export default function Home() {
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-10">
           <div className="mb-8 hidden lg:block">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">
-              {items.length.toLocaleString()} photographs · 24 genera
-            </p>
-            <h1 className="font-display mt-2 text-4xl font-semibold leading-[1.05] tracking-tight xl:text-5xl">
+            <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-4xl">
               {heading.title}
             </h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-soft">{heading.sub}</p>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-soft">{heading.sub}</p>
           </div>
 
           {items && (
@@ -108,13 +105,10 @@ export default function Home() {
               {tab === "overview" && (
                 <div className="space-y-10">
                   <div className="lg:hidden">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">
-                      {items.length.toLocaleString()} photographs · 24 genera
-                    </p>
-                    <h1 className="font-display mt-2 text-3xl font-semibold leading-[1.05] tracking-tight">
+                    <h1 className="font-display text-2xl font-semibold tracking-tight">
                       {heading.title}
                     </h1>
-                    <p className="mt-2 text-sm leading-relaxed text-soft">{heading.sub}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-soft">{heading.sub}</p>
                   </div>
                   <SummaryCards items={items} />
                   <Charts items={items} />
