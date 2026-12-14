@@ -9,6 +9,7 @@ import Gallery from "@/components/Gallery";
 import PlantsExplorer from "@/components/PlantsExplorer";
 import AboutTab from "@/components/AboutTab";
 import ScanTab from "@/components/ScanTab";
+import FeaturedSpecies from "@/components/FeaturedSpecies";
 import Sidebar from "@/components/Sidebar";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -116,6 +117,7 @@ export default function Home() {
                     </h1>
                     <p className="mt-1.5 text-sm leading-relaxed text-soft">{heading.sub}</p>
                   </div>
+                  <FeaturedSpecies items={items} onSelect={openSpecies} />
                   <SummaryCards items={items} />
                   <Charts items={items} />
                   <Disclaimer />
