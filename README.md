@@ -1,0 +1,96 @@
+# Mushroom Image Dashboard
+
+A mobile-first dashboard for exploring a dataset of 1,000 mushroom images across 24 genera. Built with Next.js (static export), TypeScript, Tailwind CSS, and Recharts. Ships as an installable PWA and an Android APK via Capacitor.
+
+> **Disclaimer:** This dashboard is for visualizing image data only. It is not a field guide and must not be used to identify edible or poisonous mushrooms. Never consume wild mushrooms based on photographs or this app — always consult a qualified mycologist.
+
+## Features
+
+- Summary cards: total images, genera count, average resolution, average file size
+- Bar chart: images per genus
+- Pie chart: genus share
+- Histograms: mean-brightness and file-size distributions
+- Gallery: lazy-loaded, paginated thumbnail grid with genus filter chips, search, and tap-to-open detail view with full metadata
+- Dark mode toggle (persisted, respects system preference)
+- Installable PWA with offline support via service worker
+- Responsive from 360px, 44px+ touch targets
+
+## Dataset
+
+- **Source:** [iNaturalist](https://www.inaturalist.org/) open data, via the [iNaturalist API](https://api.inaturalist.org/v1)
+- **Selection:** 1,000 research-grade observations with photos, balanced across 24 genera (~42 images per genus): Amanita, Agaricus, Russula, Lactarius, Boletus, Suillus, Cortinarius, Entoloma, Clitocybe, Marasmius, Mycena, Pluteus, Tricholoma, Hygrocybe, Coprinopsis, Leccinum, Ramaria, Morchella, Helvella, Calvatia, Lycoperdon, Paxillus, Pholiota, Stropharia
+- **License:** Images are contributed by iNaturalist observers under Creative Commons licenses — predominantly **CC-BY-NC**, with some CC-BY, CC0, and CC-BY-NC-SA (per-image license recorded in `public/data/metadata.json`). iNaturalist observation data is released under CC0 / CC-BY.
+- **Processing:** Downloaded at large size, resized to max 512px, converted to WebP (quality 82); 128px WebP thumbnails generated alongside.
+
+## Project structure
+
+```
+public/
+  images/          # full WebP images (max 512px)
+  thumbs/          # 128px WebP thumbnails
+  data/metadata.json
+  manifest.webmanifest
+  sw.js            # service worker (offline caching)
+src/
+  app/             # Next.js pages (static export)
+  components/      # dashboard UI components
+  lib/types.ts
+scripts/
+  fetch_dataset.py # dataset download + processing pipeline
+android/           # Capacitor Android project
+screenshots/       # emulator screenshots
+mushroom-dashboard-debug.apk
+```
+
+## Setup
+
+```bash
+npm install
+npm run dev        # dev server at http://localhost:3000
+```
+
+## Data pipeline
+
+```bash
+python scripts/fetch_dataset.py
+```
+
+Requires Python 3.11+ with `requests` and `Pillow`. The script queries iNaturalist for genus taxa, collects photo candidates from research-grade observations, downloads and converts images to WebP + thumbnails, and writes `public/data/metadata.json` (id, filename, genus, width, height, file size, mean brightness, source, license, observation id).
+
+## Build (web / PWA)
+
+```bash
+npm run build      # outputs static site to out/
+npx serve out      # or any static file server
+```
+
+The service worker precaches the shell and caches images/thumbnails on demand, so the app works offline once visited.
+
+## Build the Android APK
+
+Requirements: Node.js, Java JDK (21+), Android SDK with platform 34+.
+
+```bash
+npm install
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug        # Windows: gradlew.bat assembleDebug
+```
+
+The debug APK is produced at `android/app/build/outputs/apk/debug/app-debug.apk` (also copied to `mushroom-dashboard-debug.apk` in the repo root). `minSdkVersion` is 24.
+
+To install on a device/emulator:
+
+```bash
+adb install -r mushroom-dashboard-debug.apk
+```
+
+## Testing
+
+Verified on an Android emulator (`Medium_Phone_API_37.0`, API 37, 1080x2400). Screenshots in `screenshots/`:
+
+- `shot1-home.png` — dashboard top: summary cards, bar chart, pie chart
+- `shot2-dark.png` — dark mode
+- `shot3-gallery.png` — scrolled gallery with thumbnails
+- `shot4-modal.png` — image detail modal with metadata
