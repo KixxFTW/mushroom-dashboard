@@ -87,6 +87,58 @@ To install on a device/emulator:
 adb install -r mushroom-dashboard-debug.apk
 ```
 
+## Run on another device
+
+### Android phone (easiest — the APK)
+
+1. Copy `mushroom-dashboard-debug.apk` to the phone (USB cable, `adb install`, Google Drive, etc.).
+2. On the phone, open the file and allow "install unknown apps" for your file manager/browser when prompted.
+3. Launch **Mushroom Survey** from the app drawer. Everything is bundled — it works fully offline.
+
+Or via adb over Wi-Fi/USB:
+
+```bash
+adb devices                 # enable USB debugging on the phone first
+adb install mushroom-dashboard-debug.apk
+```
+
+### Any phone or desktop — as a PWA (no APK needed)
+
+1. Serve the static build from any web server reachable by the device:
+
+   ```bash
+   npm run build
+   npx serve out            # or: python -m http.server -d out 8000
+   ```
+
+   For a phone on the same Wi-Fi, bind to all interfaces and open the machine's LAN IP:
+
+   ```bash
+   python -m http.server 8000 --bind 0.0.0.0 -d out
+   # on the phone browser: http://<your-pc-ip>:8000
+   ```
+
+2. In Chrome (Android) or Safari (iOS), use **Install app / Add to Home Screen**. The app then runs standalone and caches itself for offline use.
+
+### iOS via Capacitor (optional)
+
+The project is a standard Capacitor app, so iOS works too — it just needs a Mac with Xcode:
+
+```bash
+npm install @capacitor/ios
+npx cap add ios
+npx cap sync
+npx cap open ios     # build & run from Xcode onto a device or simulator
+```
+
+### Physical Android device via live reload (development)
+
+```bash
+npm run dev          # on the PC
+adb reverse tcp:3000 tcp:3000
+npx cap run android --livereload --external
+```
+
 ## Testing
 
 Verified on an Android emulator (`Medium_Phone_API_37.0`, API 37, 1080x2400). Screenshots in `screenshots/`:
