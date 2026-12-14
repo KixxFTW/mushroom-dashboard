@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { MushroomImage } from "@/lib/types";
+import type { PlantImage } from "@/lib/types";
 import ImageModal from "./ImageModal";
 
 const PAGE_SIZE = 48;
 
-type SortKey = "genus" | "brightness" | "fileSize" | "id";
+type SortKey = "species" | "brightness" | "fileSize" | "id";
 
 const SORTS: { key: SortKey; label: string }[] = [
-  { key: "genus", label: "Genus" },
+  { key: "species", label: "Plant" },
   { key: "brightness", label: "Brightness" },
   { key: "fileSize", label: "File size" },
   { key: "id", label: "ID" },
@@ -17,22 +17,22 @@ const SORTS: { key: SortKey; label: string }[] = [
 
 export default function Gallery({
   items,
-  genus,
-  onGenusChange,
+  species,
+  onSpeciesChange,
 }: {
-  items: MushroomImage[];
-  genus: string;
-  onGenusChange: (g: string) => void;
+  items: PlantImage[];
+  species: string;
+  onSpeciesChange: (s: string) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortKey>("genus");
+  const [sort, setSort] = useState<SortKey>("species");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [selected, setSelected] = useState<number | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const genera = useMemo(() => {
+  const speciesList = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const i of items) counts.set(i.genus, (counts.get(i.genus) ?? 0) + 1);
+    for (const i of items) counts.set(i.species, (counts.get(i.species) ?? 0) + 1);
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }, [items]);
 
@@ -40,10 +40,13 @@ export default function Gallery({
     const q = query.trim().toLowerCase();
     const list = items.filter(
       (i) =>
-        (genus === "All" || i.genus === genus) &&
-        (!q || i.genus.toLowerCase().includes(q) || i.id.toLowerCase().includes(q))
+        (species === "All" || i.species === species) &&
+        (!q ||
+          i.species.toLowerCase().includes(q) ||
+          i.localName.toLowerCase().includes(q) ||
+          i.id.toLowerCase().includes(q))
     );
-    const val = (i: MushroomImage) =>
+    const val = (i: PlantImage) =>
       sort === "brightness"
         ? (typeof i.brightness === "number" ? i.brightness : 0)
         : sort === "fileSize"
@@ -54,14 +57,14 @@ export default function Gallery({
       const vb = val(b);
       return typeof va === "number" && typeof vb === "number" ? vb - va : String(va).localeCompare(String(vb));
     });
-  }, [items, genus, query, sort]);
+  }, [items, species, query, sort]);
 
   const shown = filtered.slice(0, visible);
 
   useEffect(() => {
     setVisible(PAGE_SIZE);
     setSelected(null);
-  }, [genus, query, sort]);
+  }, [species, query, sort]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -90,7 +93,7 @@ export default function Gallery({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search genus or ID…"
+            placeholder="Search plant or ID…"
             className="h-11 w-full rounded-xl border border-line bg-card pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-rust focus:ring-2 focus:ring-rust/25"
           />
         </div>
@@ -112,12 +115,12 @@ export default function Gallery({
       </div>
 
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
-        {["All", ...genera.map(([g]) => g)].map((g) => (
+        {["All", ...speciesList.map(([g]) => g)].map((g) => (
           <button
             key={g}
-            onClick={() => onGenusChange(g)}
+            onClick={() => onSpeciesChange(g)}
             className={`h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-all duration-200 active:scale-95 ${
-              genus === g
+              species === g
                 ? "border-rust bg-rust text-paper shadow-sm"
                 : "border-line bg-card text-soft hover:-translate-y-0.5 hover:border-rust/40 hover:text-ink"
             }`}
@@ -133,19 +136,19 @@ export default function Gallery({
             key={item.id}
             onClick={() => setSelected(idx)}
             className="group relative aspect-square overflow-hidden rounded-xl bg-line/60 focus:outline-none focus:ring-2 focus:ring-rust"
-            aria-label={`${item.genus} image ${item.id}`}
+            aria-label={`${item.species} photo ${item.id}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/thumbs/${item.thumb}`}
-              alt={item.genus}
+              alt={item.species}
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
             />
             <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/30 to-transparent px-1.5 pb-1.5 pt-5">
               <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-white/95">
-                {item.genus}
+                {item.localName || item.species}
               </span>
             </span>
           </button>

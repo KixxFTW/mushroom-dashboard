@@ -1,7 +1,10 @@
-export type MushroomImage = {
+export type PlantImage = {
   id: string;
   filename: string;
-  genus: string;
+  species: string;
+  localName: string;
+  uses: string;
+  prep: string;
   width: number;
   height: number;
   fileSize: number;

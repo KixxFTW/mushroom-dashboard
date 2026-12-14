@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import type { MushroomImage } from "@/lib/types";
-import { GENUS_RISKS } from "@/lib/toxicity";
+import type { PlantImage } from "@/lib/types";
+import { PLANT_CAUTIONS } from "@/lib/cautions";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -20,7 +20,7 @@ export default function ImageModal({
   onNavigate,
   onClose,
 }: {
-  item: MushroomImage;
+  item: PlantImage;
   index: number;
   total: number;
   onNavigate: (delta: number) => void;
@@ -46,7 +46,7 @@ export default function ImageModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.genus} image details`}
+      aria-label={`${item.species} photo details`}
     >
       <div
         className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-line bg-card shadow-2xl sm:rounded-[28px]"
@@ -54,7 +54,10 @@ export default function ImageModal({
       >
         <div className="sticky top-0 z-10 flex items-center justify-between bg-card/95 px-5 pb-2 pt-4 backdrop-blur-sm">
           <h2 className="font-display text-xl font-semibold italic">
-            {item.genus}
+            {item.species}
+            {item.localName && (
+              <span className="ml-2 align-middle font-sans text-sm font-normal not-italic text-moss">{item.localName}</span>
+            )}
             <span className="ml-2 align-middle font-sans text-xs font-normal not-italic tabular-nums text-faint">
               {index + 1} of {total}
             </span>
@@ -75,7 +78,7 @@ export default function ImageModal({
           <img
             key={item.id}
             src={`/images/${item.filename}`}
-            alt={`${item.genus} mushroom`}
+            alt={`${item.species} plant`}
             className="max-h-[48vh] w-full object-contain"
           />
           <button
@@ -98,8 +101,16 @@ export default function ImageModal({
           </button>
         </div>
 
+        {(item.uses || item.prep) && (
+          <div className="mx-5 mt-3 rounded-xl border border-moss/30 bg-moss/10 p-3 text-xs leading-relaxed text-ink">
+            {item.uses && <p><span className="font-semibold">Traditional use:</span> {item.uses}</p>}
+            {item.prep && <p className="mt-1"><span className="font-semibold">Preparation:</span> {item.prep}</p>}
+          </div>
+        )}
+
         <div className="px-5 pb-1 pt-4">
-          <Row label="Genus" value={item.genus} />
+          <Row label="Scientific name" value={item.species} />
+          {item.localName && <Row label="Local name" value={item.localName} />}
           <Row label="ID" value={item.id} />
           <Row label="Dimensions" value={`${item.width} × ${item.height} px`} />
           <Row label="File size" value={`${(item.fileSize / 1024).toFixed(1)} KB`} />
@@ -119,16 +130,16 @@ export default function ImageModal({
           </p>
         )}
 
-        {GENUS_RISKS[item.genus] && (
+        {PLANT_CAUTIONS[item.species] && (
           <p
             className={`mx-5 mt-3 rounded-xl border p-3 text-xs leading-relaxed ${
-              GENUS_RISKS[item.genus].level === "deadly"
+              PLANT_CAUTIONS[item.species].level === "toxic"
                 ? "border-red-300/60 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
                 : "border-gold/40 bg-gold/10 text-[#5c4a17] dark:text-gold"
             }`}
           >
-            <strong>{GENUS_RISKS[item.genus].level === "deadly" ? "Deadly species present. " : "Toxic species present. "}</strong>
-            {GENUS_RISKS[item.genus].note}
+            <strong>{PLANT_CAUTIONS[item.species].level === "toxic" ? "Contains toxic compounds. " : "Usage caution. "}</strong>
+            {PLANT_CAUTIONS[item.species].note}
           </p>
         )}
 
@@ -151,8 +162,7 @@ export default function ImageModal({
         </div>
 
         <p className="mx-5 mb-5 rounded-xl border border-gold/40 bg-gold/10 p-3 text-xs leading-relaxed text-[#5c4a17] dark:text-gold">
-          For exploring image data only — not a field guide, and never a basis for identifying edible
-          or poisonous mushrooms.
+          For exploring image data only — not medical advice and never a basis for self-medication.
         </p>
       </div>
     </div>

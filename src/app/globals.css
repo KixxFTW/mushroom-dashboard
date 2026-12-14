@@ -9,8 +9,8 @@
   --soft: #6e6350;
   --faint: #988b74;
   --line: #e0d7c2;
-  --rust: #9c4a1c;
-  --rust-deep: #7c3a14;
+  --rust: #55803c;
+  --rust-deep: #3f612c;
   --moss: #4a5d43;
   --gold: #a97e22;
 }
@@ -22,8 +22,8 @@
   --soft: #a89a7d;
   --faint: #7d7159;
   --line: #352b1c;
-  --rust: #d98d55;
-  --rust-deep: #e5a26e;
+  --rust: #a3c98a;
+  --rust-deep: #c2ddb0;
   --moss: #93a888;
   --gold: #d9b45c;
 }
@@ -50,13 +50,13 @@ html {
 body {
   overscroll-behavior-y: none;
   background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgb(156 74 28 / 0.05), transparent),
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgb(85 128 60 / 0.06), transparent),
     radial-gradient(ellipse 60% 40% at 90% 0%, rgb(74 93 67 / 0.05), transparent);
 }
 
 .dark body {
   background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgb(217 141 85 / 0.06), transparent),
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgb(163 201 138 / 0.07), transparent),
     radial-gradient(ellipse 60% 40% at 90% 0%, rgb(147 168 136 / 0.05), transparent);
 }
 

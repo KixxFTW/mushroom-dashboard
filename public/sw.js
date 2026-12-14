@@ -1,4 +1,4 @@
-const CACHE = "mushroom-dashboard-v2";
+const CACHE = "herbal-ph-v1";
 const PRECACHE = ["/", "/manifest.webmanifest", "/data/metadata.json", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {

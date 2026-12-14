@@ -14,8 +14,8 @@ const instrument = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Mushroom Image Dashboard",
-  description: "A mobile-first dashboard exploring a dataset of mushroom images by genus.",
+  title: "Philippine Herbal Medicine",
+  description: "A mobile-first dashboard of Philippine medicinal plant images and traditional uses.",
   manifest: "/manifest.webmanifest",
 };
 

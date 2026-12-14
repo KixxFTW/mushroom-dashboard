@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { MushroomImage } from "@/lib/types";
+import type { PlantImage } from "@/lib/types";
 
 const PALETTE = [
   "#9c4a1c", "#4a5d43", "#a97e22", "#5b6b7a", "#7a4a63",
@@ -84,7 +84,7 @@ function histogram(values: number[], bins: number, min: number, max: number) {
   }));
 }
 
-export default function Charts({ items }: { items: MushroomImage[] }) {
+export default function Charts({ items }: { items: PlantImage[] }) {
   const dark = useIsDark();
   const c = dark ? DARK : LIGHT;
 
@@ -101,22 +101,22 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
     [c]
   );
 
-  const genusCounts = useMemo(() => {
+  const speciesCounts = useMemo(() => {
     const map = new Map<string, { count: number; brightness: number }>();
     for (const i of items) {
-      const s = map.get(i.genus) ?? { count: 0, brightness: 0 };
+      const s = map.get(i.species) ?? { count: 0, brightness: 0 };
       s.count++;
       s.brightness += typeof i.brightness === "number" ? i.brightness : 0;
-      map.set(i.genus, s);
+      map.set(i.species, s);
     }
     return [...map.entries()]
-      .map(([genus, s]) => ({ genus, count: s.count, brightness: +(s.brightness / s.count).toFixed(1) }))
+      .map(([species, s]) => ({ species, count: s.count, brightness: +(s.brightness / s.count).toFixed(1) }))
       .sort((a, b) => b.brightness - a.brightness);
   }, [items]);
 
   const pieData = useMemo(
-    () => genusCounts.map((g, i) => ({ name: g.genus, value: g.count, fill: PALETTE[i % PALETTE.length] })),
-    [genusCounts]
+    () => speciesCounts.map((g, i) => ({ name: g.species, value: g.count, fill: PALETTE[i % PALETTE.length] })),
+    [speciesCounts]
   );
 
   const brightnessData = useMemo(
@@ -142,12 +142,12 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
   return (
     <section className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Mean brightness per genus">
+        <ChartCard title="Mean brightness per plant">
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={genusCounts} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
+              <BarChart data={speciesCounts} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={c.grid} vertical={false} />
-                <XAxis dataKey="genus" tick={axis} interval={0} angle={-35} textAnchor="end" height={60} />
+                <XAxis dataKey="species" tick={axis} interval={0} angle={-35} textAnchor="end" height={60} />
                 <YAxis tick={axis} domain={[0, 255]} />
                 <Tooltip
                   contentStyle={tooltipStyle}

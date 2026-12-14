@@ -3,10 +3,10 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import rawMeta from "../../public/data/metadata.json";
-import type { MushroomImage } from "@/lib/types";
+import type { PlantImage } from "@/lib/types";
 import SummaryCards from "@/components/SummaryCards";
 import Gallery from "@/components/Gallery";
-import GeneraExplorer from "@/components/GeneraExplorer";
+import PlantsExplorer from "@/components/PlantsExplorer";
 import AboutTab from "@/components/AboutTab";
 import Sidebar from "@/components/Sidebar";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -22,29 +22,29 @@ const Charts = dynamic(() => import("@/components/Charts"), {
   ),
 });
 
-const ITEMS = rawMeta as unknown as MushroomImage[];
+const ITEMS = rawMeta as unknown as PlantImage[];
 
-type Tab = "overview" | "gallery" | "genera" | "about";
+type Tab = "overview" | "gallery" | "plants" | "about";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "gallery", label: "Gallery" },
-  { id: "genera", label: "Genera" },
+  { id: "plants", label: "Plants" },
   { id: "about", label: "About" },
 ];
 
 const HEADINGS: Record<Tab, { title: string; sub: string }> = {
   overview: {
     title: "Overview",
-    sub: "Summary statistics and charts for the image dataset.",
+    sub: "Summary statistics and charts for the plant image dataset.",
   },
   gallery: {
     title: "Gallery",
-    sub: "Browse all images. Filter by genus, search, or sort.",
+    sub: "Browse all images. Filter by plant, search, or sort.",
   },
-  genera: {
-    title: "Genera",
-    sub: "Per-genus statistics. Tap a genus to view its images.",
+  plants: {
+    title: "Plants",
+    sub: "Per-plant statistics. Tap a plant to view its images.",
   },
   about: {
     title: "About",
@@ -54,13 +54,13 @@ const HEADINGS: Record<Tab, { title: string; sub: string }> = {
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("overview");
-  const [genus, setGenus] = useState("All");
+  const [species, setSpecies] = useState("All");
   const [navOpen, setNavOpen] = useState(false);
 
   const items = ITEMS;
 
-  const openGenus = (g: string) => {
-    setGenus(g);
+  const openSpecies = (s: string) => {
+    setSpecies(s);
     setTab("gallery");
     setNavOpen(false);
   };
@@ -88,7 +88,7 @@ export default function Home() {
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
-          <h1 className="font-display truncate text-lg font-semibold italic">Mushroom Survey</h1>
+          <h1 className="font-display truncate text-lg font-semibold italic">Herbal PH</h1>
           <ThemeToggle />
         </header>
 
@@ -116,9 +116,9 @@ export default function Home() {
                 </div>
               )}
               {tab === "gallery" && (
-                <Gallery items={items} genus={genus} onGenusChange={setGenus} />
+                <Gallery items={items} species={species} onSpeciesChange={setSpecies} />
               )}
-              {tab === "genera" && <GeneraExplorer items={items} onSelect={openGenus} />}
+              {tab === "plants" && <PlantsExplorer items={items} onSelect={openSpecies} />}
               {tab === "about" && <AboutTab items={items} />}
             </>
           )}
@@ -132,8 +132,7 @@ function Disclaimer() {
   return (
     <footer className="rounded-2xl border border-gold/40 bg-gold/10 p-4 text-xs leading-relaxed text-[#5c4a17] dark:border-gold/30 dark:bg-gold/10 dark:text-gold">
       <strong>Disclaimer:</strong> This dashboard is for visualizing an image dataset only. It is not a
-      field guide and must not be used to identify edible or poisonous mushrooms. Never consume wild
-      mushrooms based on photographs or this app — always consult a qualified mycologist.
+      herbal reference and must not be used for self-medication. Consult a physician or licensed herbal practitioner before using any plant medicinally.
     </footer>
   );
 }

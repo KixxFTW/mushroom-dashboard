@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import type { MushroomImage } from "@/lib/types";
+import type { PlantImage } from "@/lib/types";
 import ThemeToggle from "./ThemeToggle";
 
-type Tab = "overview" | "gallery" | "genera" | "about";
+type Tab = "overview" | "gallery" | "plants" | "about";
 
 const ICONS: Record<Tab, React.ReactNode> = {
   overview: (
@@ -22,7 +22,7 @@ const ICONS: Record<Tab, React.ReactNode> = {
       <path d="m21 15-4.5-4.5L6 21" />
     </svg>
   ),
-  genera: (
+  plants: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
       <path d="M12 2 2 7l10 5 10-5-10-5Z" />
       <path d="m2 12 10 5 10-5" />
@@ -38,7 +38,7 @@ const ICONS: Record<Tab, React.ReactNode> = {
 };
 
 type Props = {
-  nav: { tab: Tab; setTab: (t: Tab) => void; items: MushroomImage[] | null };
+  nav: { tab: Tab; setTab: (t: Tab) => void; items: PlantImage[] | null };
   tabs: { id: Tab; label: string }[];
   open: boolean;
   onClose: () => void;
@@ -58,7 +58,7 @@ export default function Sidebar({ nav, tabs, open, onClose }: Props) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" className="h-11 w-11 rounded-2xl shadow-sm" />
         <div>
-          <p className="font-display text-lg font-semibold italic leading-tight">Mushroom Survey</p>
+          <p className="font-display text-lg font-semibold italic leading-tight">Herbal PH</p>
           <p className="text-xs text-soft">
             {nav.items ? `${nav.items.length.toLocaleString()} photographs` : "Loading…"}
           </p>
@@ -88,7 +88,7 @@ export default function Sidebar({ nav, tabs, open, onClose }: Props) {
       <div className="space-y-3 border-t border-line p-4">
         <ThemeToggle />
         <p className="px-1 text-[11px] leading-relaxed text-faint">
-          For exploring image data only — never for identifying edible or poisonous fungi.
+          Educational plant database — not medical advice.
         </p>
       </div>
     </div>

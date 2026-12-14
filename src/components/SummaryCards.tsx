@@ -1,7 +1,7 @@
-import type { MushroomImage } from "@/lib/types";
+import type { PlantImage } from "@/lib/types";
 
 type Props = {
-  items: MushroomImage[];
+  items: PlantImage[];
 };
 
 function Card({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -15,7 +15,7 @@ function Card({ label, value, sub }: { label: string; value: string; sub?: strin
 }
 
 export default function SummaryCards({ items }: Props) {
-  const genera = new Set(items.map((i) => i.genus)).size;
+  const speciesCount = new Set(items.map((i) => i.species)).size;
   const avgRes =
     items.length > 0
       ? Math.round(items.reduce((s, i) => s + i.width * i.height, 0) / items.length)
@@ -26,7 +26,7 @@ export default function SummaryCards({ items }: Props) {
   return (
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Card label="Photographs" value={items.length.toLocaleString()} sub="research-grade observations" />
-      <Card label="Genera" value={String(genera)} sub="balanced sample" />
+      <Card label="Plants" value={String(speciesCount)} sub="medicinal plants" />
       <Card label="Mean resolution" value={`${avgRes.toLocaleString()}`} sub="pixels per image" />
       <Card label="Mean file size" value={`${avgSize.toFixed(1)} KB`} sub="WebP, max 512px" />
     </section>

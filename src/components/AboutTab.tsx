@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import type { MushroomImage } from "@/lib/types";
-import { GENUS_RISKS, SAFETY_NOTE } from "@/lib/toxicity";
+import type { PlantImage } from "@/lib/types";
+import { PLANT_CAUTIONS, SAFETY_NOTE } from "@/lib/cautions";
 
-export default function AboutTab({ items }: { items: MushroomImage[] }) {
+export default function AboutTab({ items }: { items: PlantImage[] }) {
   const licenseCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const i of items) {
@@ -23,7 +23,7 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
           Dataset source and licensing
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-soft">
-          This dashboard visualizes 1,000 mushroom photographs sourced from{" "}
+          This dashboard visualizes photographs of Philippine medicinal plants sourced from{" "}
           <a
             href="https://www.inaturalist.org/"
             target="_blank"
@@ -33,7 +33,7 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
             iNaturalist
           </a>
           , a community-supported biodiversity platform. Images come from research-grade observations
-          across 24 fungal genera, balanced at roughly 42 images per genus.
+          of plant species traditionally used in Philippine herbal medicine. Species are ordered by photo count; coverage varies because Philippine iNaturalist observations are unevenly distributed.
         </p>
       </div>
 
@@ -45,8 +45,8 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
             <dd className="font-display text-lg font-semibold tabular-nums">{items.length.toLocaleString()}</dd>
           </div>
           <div className="flex items-baseline justify-between py-2.5">
-            <dt className="text-soft">Genera</dt>
-            <dd className="font-display text-lg font-semibold tabular-nums">{new Set(items.map((i) => i.genus)).size}</dd>
+            <dt className="text-soft">Plants</dt>
+            <dd className="font-display text-lg font-semibold tabular-nums">{new Set(items.map((i) => i.species)).size}</dd>
           </div>
           <div className="flex items-baseline justify-between py-2.5">
             <dt className="text-soft">Total image data</dt>
@@ -85,17 +85,17 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
 
       <div className="rounded-2xl border border-red-300/60 bg-red-50 p-5 dark:border-red-900 dark:bg-red-950/40">
         <h3 className="font-display text-lg font-semibold italic text-red-900 dark:text-red-200">
-          Can this tell edible from poisonous?
+          Is this medical advice?
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-red-900/90 dark:text-red-200/90">{SAFETY_NOTE}</p>
         <p className="mt-3 text-sm font-medium text-red-900 dark:text-red-200">
-          Genera in this dataset documented to contain toxic or deadly species:
+          Plants in this dataset with documented cautions:
         </p>
         <ul className="mt-2 space-y-1.5">
-          {Object.entries(GENUS_RISKS).map(([genus, r]) => (
-            <li key={genus} className="flex items-baseline gap-2 text-sm">
-              <span className={`w-2 shrink-0 rounded-full ${r.level === "deadly" ? "bg-red-600" : "bg-gold"}`} />
-              <span className="font-medium">{genus}</span>
+          {Object.entries(PLANT_CAUTIONS).map(([speciesName, r]) => (
+            <li key={speciesName} className="flex items-baseline gap-2 text-sm">
+              <span className={`w-2 shrink-0 rounded-full ${r.level === "toxic" ? "bg-red-600" : "bg-gold"}`} />
+              <span className="font-medium">{speciesName}</span>
               <span className="text-xs text-red-900/70 dark:text-red-200/70">— {r.note}</span>
             </li>
           ))}
@@ -103,9 +103,8 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
       </div>
 
       <div className="rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm leading-relaxed text-[#5c4a17] dark:text-gold">
-        <strong>Disclaimer:</strong> This dashboard is for visualizing an image dataset only. It is not
-        a field guide and must not be used to identify edible or poisonous mushrooms. Never consume
-        wild mushrooms based on photographs or this app — always consult a qualified mycologist.
+        <strong>Disclaimer:</strong> This dashboard is for exploring plant images and traditional-use
+        information only. It is not medical advice and must not be used for self-medication.
       </div>
     </section>
   );
