@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import type { MushroomImage } from "@/lib/types";
+import { GENUS_RISKS } from "@/lib/toxicity";
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -109,6 +110,19 @@ export default function ImageModal({
           <Row label="Source" value={item.source} />
           {item.license && <Row label="License" value={item.license} />}
         </div>
+
+        {GENUS_RISKS[item.genus] && (
+          <p
+            className={`mx-5 mt-3 rounded-xl border p-3 text-xs leading-relaxed ${
+              GENUS_RISKS[item.genus].level === "deadly"
+                ? "border-red-300/60 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+                : "border-gold/40 bg-gold/10 text-[#5c4a17] dark:text-gold"
+            }`}
+          >
+            <strong>{GENUS_RISKS[item.genus].level === "deadly" ? "Deadly species present. " : "Toxic species present. "}</strong>
+            {GENUS_RISKS[item.genus].note}
+          </p>
+        )}
 
         <div className="flex gap-2 px-5 pb-5 pt-3">
           <a

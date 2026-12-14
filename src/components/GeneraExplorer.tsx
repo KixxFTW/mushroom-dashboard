@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { MushroomImage } from "@/lib/types";
+import { GENUS_RISKS } from "@/lib/toxicity";
 
 type Props = {
   items: MushroomImage[];
@@ -61,6 +62,15 @@ export default function GeneraExplorer({ items, onSelect }: Props) {
             </div>
             <div className="p-3">
               <p className="font-display truncate text-[15px] font-semibold italic">{g.genus}</p>
+              {GENUS_RISKS[g.genus] && (
+                <p
+                  className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                    GENUS_RISKS[g.genus].level === "deadly" ? "text-red-700 dark:text-red-400" : "text-gold"
+                  }`}
+                >
+                  {GENUS_RISKS[g.genus].level === "deadly" ? "contains deadly species" : "some toxic species"}
+                </p>
+              )}
               <p className="mt-0.5 text-xs tabular-nums text-soft">
                 {g.count} photos · {g.avgSize.toFixed(0)} KB avg
               </p>

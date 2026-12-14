@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { MushroomImage } from "@/lib/types";
+import { GENUS_RISKS, SAFETY_NOTE } from "@/lib/toxicity";
 
 export default function AboutTab({ items }: { items: MushroomImage[] }) {
   const licenseCounts = useMemo(() => {
@@ -77,6 +78,25 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
                 />
               </div>
               <span className="w-10 text-right tabular-nums text-soft">{n}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="rounded-2xl border border-red-300/60 bg-red-50 p-5 dark:border-red-900 dark:bg-red-950/40">
+        <h3 className="font-display text-lg font-semibold italic text-red-900 dark:text-red-200">
+          Can this tell edible from poisonous?
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-red-900/90 dark:text-red-200/90">{SAFETY_NOTE}</p>
+        <p className="mt-3 text-sm font-medium text-red-900 dark:text-red-200">
+          Genera in this dataset documented to contain toxic or deadly species:
+        </p>
+        <ul className="mt-2 space-y-1.5">
+          {Object.entries(GENUS_RISKS).map(([genus, r]) => (
+            <li key={genus} className="flex items-baseline gap-2 text-sm">
+              <span className={`w-2 shrink-0 rounded-full ${r.level === "deadly" ? "bg-red-600" : "bg-gold"}`} />
+              <span className="font-medium">{genus}</span>
+              <span className="text-xs text-red-900/70 dark:text-red-200/70">— {r.note}</span>
             </li>
           ))}
         </ul>
