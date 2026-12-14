@@ -6,7 +6,7 @@ import * as tf from "@tensorflow/tfjs";
 import sharp from "sharp";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const MODEL_DIR = path.join(ROOT, "public", "models", "mobilenet");
+const MODEL_DIR = path.join(ROOT, "public", "models", "mobilenetv2");
 const META = JSON.parse(fs.readFileSync(path.join(ROOT, "public", "data", "metadata.json"), "utf8"));
 
 await tf.setBackend("cpu");
@@ -39,9 +39,8 @@ function localIoHandler() {
   };
 }
 
-const model = await tf.loadLayersModel(localIoHandler());
-const target = model.getLayer("reshape_1") ?? model.getLayer("global_average_pooling2d_1");
-const embedModel = tf.model({ inputs: model.inputs, outputs: target.output });
+const model = await tf.loadGraphModel(localIoHandler());
+const embedModel = model;
 
 const species = [...new Set(META.map((m) => m.species))].sort();
 const labelIndex = new Map(species.map((s, i) => [s, i]));
@@ -55,7 +54,7 @@ async function embedFile(file) {
     .toBuffer({ resolveWithObject: true });
   const img = tf.tensor3d(new Uint8Array(data), [info.height, info.width, info.channels]);
   const resized = tf.image.resizeBilinear(img, [224, 224]);
-  const norm = resized.toFloat().div(127.5).sub(1).expandDims(0);
+  const norm = resized.toFloat().div(255).expandDims(0);
   const out = embedModel.predict(norm);
   const flat = out.reshape([-1]);
   const n = flat.norm();
@@ -65,7 +64,7 @@ async function embedFile(file) {
   return Array.from(arr);
 }
 
-const CACHE = path.join(ROOT, "scripts", ".embeddings-cache.json");
+const CACHE = path.join(ROOT, "scripts", ".embeddings-cache-v2.json");
 let X, Y;
 if (fs.existsSync(CACHE)) {
   const c = JSON.parse(fs.readFileSync(CACHE, "utf8"));
@@ -101,21 +100,27 @@ if (fs.existsSync(CACHE)) {
 const xs = tf.tensor2d(X);
 const ys = tf.oneHot(tf.tensor1d(Y, "int32"), C);
 
-let W = tf.variable(tf.randomNormal([X[0].length, C], 0, 0.02));
-let b = tf.variable(tf.zeros([C]));
-const opt = tf.train.adam(0.01);
+const HIDDEN = 128;
+let W1 = tf.variable(tf.randomNormal([X[0].length, HIDDEN], 0, 0.02));
+let b1 = tf.variable(tf.zeros([HIDDEN]));
+let W2 = tf.variable(tf.randomNormal([HIDDEN, C], 0, 0.02));
+let b2 = tf.variable(tf.zeros([C]));
+const opt = tf.train.adam(0.005);
+
+const forward = (x) => x.matMul(W1).add(b1).relu().matMul(W2).add(b2);
 
 for (let epoch = 0; epoch < 400; epoch++) {
   opt.minimize(() => {
-    const logits = xs.matMul(W).add(b);
+    const logits = forward(xs);
     const logProbs = logits.logSoftmax();
     const nll = logProbs.mul(ys).sum().neg().div(xs.shape[0]);
-    const reg = W.square().sum().mul(2e-4);
+    const reg = W1.square().sum().add(W2.square().sum()).mul(1e-4);
     return nll.add(reg);
   });
   if (epoch % 50 === 0 || epoch === 399) {
-    const logits = xs.matMul(W).add(b);
-    const lossVal = logits.logSoftmax().mul(ys).sum().neg().div(xs.shape[0]).dataSync()[0] + W.square().sum().dataSync()[0] * 2e-4;
+    const logits = forward(xs);
+    const lossVal = logits.logSoftmax().mul(ys).sum().neg().div(xs.shape[0]).dataSync()[0]
+      + (W1.square().sum().add(W2.square().sum()).dataSync()[0]) * 1e-4;
     const pred = logits.argMax(1);
     const acc = pred.equal(tf.tensor1d(Y, "int32")).dataSync().reduce((a, v) => a + v, 0) / Y.length;
     console.log(`epoch ${epoch} loss ${lossVal.toFixed(4)} train acc ${(acc * 100).toFixed(1)}%`);
@@ -123,16 +128,19 @@ for (let epoch = 0; epoch < 400; epoch++) {
   }
 }
 
-const pred = xs.matMul(W).add(b).argMax(1).dataSync();
+const pred = forward(xs).argMax(1).dataSync();
 const acc = pred.reduce((a, v, i) => a + (v === Y[i] ? 1 : 0), 0) / Y.length;
 console.log(`final train accuracy ${(acc * 100).toFixed(1)}%`);
 
-const [Wv, bv] = await Promise.all([W.data(), b.data()]);
+const [W1v, b1v, W2v, b2v] = await Promise.all([W1.data(), b1.data(), W2.data(), b2.data()]);
 const out = {
   labels: species,
   dim: X[0].length,
-  W: Array.from(Wv),
-  b: Array.from(bv),
+  hidden: HIDDEN,
+  W1: Array.from(W1v),
+  b1: Array.from(b1v),
+  W2: Array.from(W2v),
+  b2: Array.from(b2v),
 };
 fs.writeFileSync(path.join(ROOT, "public", "data", "classifier.json"), JSON.stringify(out));
 console.log("wrote public/data/classifier.json", (fs.statSync(path.join(ROOT, "public", "data", "classifier.json")).size / 1024).toFixed(0), "KB");

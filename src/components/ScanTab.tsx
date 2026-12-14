@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlantImage } from "@/lib/types";
-import { identifyPlant, type Match } from "@/lib/identify";
+import { identifyAll, identifyPlant, type Match } from "@/lib/identify";
 
 type Capture = {
   id: string;
@@ -33,7 +33,15 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [identifying, setIdentifying] = useState(false);
   const [identifyError, setIdentifyError] = useState(false);
+  const [liveOn, setLiveOn] = useState(false);
+  const [liveMatches, setLiveMatches] = useState<Match[] | null>(null);
+  const [liveStatus, setLiveStatus] = useState<"idle" | "starting" | "running" | "error">("idle");
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const busyRef = useRef(false);
+  const smoothRef = useRef<Map<string, number> | null>(null);
 
   if (!hydrated && typeof window !== "undefined") {
     setCaptures(loadCaptures());
@@ -62,6 +70,69 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
     setNote("");
     setMatches(null);
     setIdentifyError(false);
+  };
+
+  const stopLive = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = null;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    smoothRef.current = null;
+    setLiveOn(false);
+    setLiveStatus("idle");
+    setLiveMatches(null);
+  };
+
+  useEffect(() => stopLive, []);
+
+  const startLive = async () => {
+    setLiveStatus("starting");
+    setLiveMatches(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment", width: { ideal: 1280 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      const v = videoRef.current;
+      if (v) {
+        v.srcObject = stream;
+        await v.play();
+      }
+      smoothRef.current = null;
+      setLiveOn(true);
+      setLiveStatus("running");
+      timerRef.current = setInterval(async () => {
+        const vid = videoRef.current;
+        if (!vid || busyRef.current || vid.readyState < 2) return;
+        busyRef.current = true;
+        try {
+          const all = await identifyAll(vid);
+          const prev = smoothRef.current ?? new Map<string, number>();
+          const next = new Map<string, number>();
+          const ALPHA = 0.45;
+          for (const { species, prob } of all) {
+            next.set(species, (prev.get(species) ?? 0) * (1 - ALPHA) + prob * ALPHA);
+          }
+          smoothRef.current = next;
+          setLiveMatches(
+            [...next.entries()]
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 3)
+              .map(([species, prob]) => ({
+                species,
+                localName: speciesMeta.get(species)?.localName ?? species,
+                confidence: prob,
+              }))
+          );
+        } catch {
+        } finally {
+          busyRef.current = false;
+        }
+      }, 1400);
+    } catch {
+      setLiveStatus("error");
+    }
   };
 
   const runIdentify = async () => {
@@ -172,6 +243,93 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
             Upload photo
           </button>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_2px_rgb(34_28_17/0.05)]">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-semibold italic">Live identification</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-soft">
+              Point the camera at a plant — the on-device model updates its guess every second or so.
+            </p>
+          </div>
+          {liveOn ? (
+            <button
+              onClick={stopLive}
+              className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-red-300 bg-red-50 px-4 text-sm font-medium text-red-800 transition-all hover:bg-red-100 active:scale-95 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200"
+            >
+              <span className="h-2 w-2 rounded-full bg-red-600" />
+              Stop
+            </button>
+          ) : (
+            <button
+              onClick={startLive}
+              disabled={liveStatus === "starting"}
+              className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-rust px-5 text-sm font-medium text-paper shadow-sm transition-all hover:-translate-y-0.5 hover:bg-rust-deep hover:shadow-md active:scale-95 disabled:opacity-60"
+            >
+              {liveStatus === "starting" ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-paper/40 border-t-paper" />
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4.5 w-4.5">
+                  <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+                  <circle cx="12" cy="13.5" r="3.5" />
+                </svg>
+              )}
+              {liveStatus === "starting" ? "Starting…" : "Start live scan"}
+            </button>
+          )}
+        </div>
+
+        {liveStatus === "error" && (
+          <p className="mt-3 rounded-xl border border-gold/40 bg-gold/10 p-3 text-xs leading-relaxed text-[#5c4a17] dark:text-gold">
+            Camera unavailable — check permission or use a photo instead.
+          </p>
+        )}
+
+        {(liveOn || liveStatus === "starting") && (
+          <div className="mt-4">
+            <div className="relative overflow-hidden rounded-xl bg-ink">
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                autoPlay
+                className="aspect-[4/3] w-full -scale-x-100 object-cover"
+              />
+              {liveMatches?.[0] && liveStatus === "running" && (
+                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-xl bg-ink/70 px-3.5 py-2.5 backdrop-blur-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-base font-semibold italic text-paper">
+                      {liveMatches[0].species}
+                      <span className="ml-1.5 font-sans text-xs font-normal not-italic text-paper/70">{liveMatches[0].localName}</span>
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-paper/20 px-2.5 py-1 text-xs font-semibold tabular-nums text-paper">
+                    {Math.round(liveMatches[0].confidence * 100)}%
+                  </span>
+                </div>
+              )}
+              {liveStatus === "starting" && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="h-8 w-8 animate-spin rounded-full border-2 border-paper/30 border-t-paper" />
+                </div>
+              )}
+            </div>
+            {liveMatches && liveMatches.length > 0 && (
+              <div className="mt-2 flex gap-2">
+                {liveMatches.slice(0, 3).map((m) => (
+                  <div
+                    key={m.species}
+                    className="flex-1 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-center"
+                  >
+                    <p className="truncate text-[11px] font-semibold text-ink">{m.localName}</p>
+                    <p className="text-[10px] tabular-nums text-faint">{Math.round(m.confidence * 100)}%</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {preview && (

@@ -1,5 +1,5 @@
-const CACHE = "herbal-ph-v2";
-const PRECACHE = ["/", "/manifest.webmanifest", "/data/metadata.json", "/data/classifier.json", "/models/mobilenet/model.json", "/icons/icon-192.png"];
+const CACHE = "herbal-ph-v4";
+const PRECACHE = ["/", "/manifest.webmanifest", "/data/metadata.json", "/data/classifier.json", "/models/mobilenetv2/model.json", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        if (res.ok && (url.pathname === "/" || url.pathname.endsWith(".js") || url.pathname.endsWith(".css") || url.pathname === "/data/metadata.json" || url.pathname === "/data/classifier.json")) {
+        if (res.ok && (url.pathname === "/" || url.pathname.endsWith(".js") || url.pathname.endsWith(".css") || url.pathname === "/data/metadata.json" || url.pathname.startsWith("/data/"))) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
