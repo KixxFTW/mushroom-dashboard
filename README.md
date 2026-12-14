@@ -32,7 +32,7 @@ python scripts/fetch_dataset.py
 
 ## Features
 
-- Sidebar tabs: **Overview** (stat cards + charts), **Gallery** (search, species filter, sort, paginated lazy grid, detail modal with traditional-use info), **Plants** (per-species explorer), **About** (dataset stats, license breakdown, safety cautions)
+- Sidebar tabs: **Overview** (stat cards + charts), **Gallery** (search, species filter, sort, paginated lazy grid, detail modal with traditional-use info), **Plants** (per-species explorer), **Scan** (capture or upload a plant photo, compare against reference species, save captures on-device), **About** (dataset stats, license breakdown, safety cautions)
 - Dark mode, installable PWA with offline support (service worker precaches all thumbnails)
 - Per-image photographer credit and iNaturalist observation link
 - Caution flags for species with toxic compounds (e.g., *Catharanthus roseus*, *Calotropis gigantea*, *Quisqualis indica*)

@@ -8,6 +8,7 @@ import SummaryCards from "@/components/SummaryCards";
 import Gallery from "@/components/Gallery";
 import PlantsExplorer from "@/components/PlantsExplorer";
 import AboutTab from "@/components/AboutTab";
+import ScanTab from "@/components/ScanTab";
 import Sidebar from "@/components/Sidebar";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -24,12 +25,13 @@ const Charts = dynamic(() => import("@/components/Charts"), {
 
 const ITEMS = rawMeta as unknown as PlantImage[];
 
-type Tab = "overview" | "gallery" | "plants" | "about";
+type Tab = "overview" | "gallery" | "plants" | "scan" | "about";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "gallery", label: "Gallery" },
   { id: "plants", label: "Plants" },
+  { id: "scan", label: "Scan" },
   { id: "about", label: "About" },
 ];
 
@@ -45,6 +47,10 @@ const HEADINGS: Record<Tab, { title: string; sub: string }> = {
   plants: {
     title: "Plants",
     sub: "Per-plant statistics. Tap a plant to view its images.",
+  },
+  scan: {
+    title: "Scan",
+    sub: "Photograph a plant and compare it with the reference species.",
   },
   about: {
     title: "About",
@@ -119,6 +125,7 @@ export default function Home() {
                 <Gallery items={items} species={species} onSpeciesChange={setSpecies} />
               )}
               {tab === "plants" && <PlantsExplorer items={items} onSelect={openSpecies} />}
+              {tab === "scan" && <ScanTab items={items} />}
               {tab === "about" && <AboutTab items={items} />}
             </>
           )}

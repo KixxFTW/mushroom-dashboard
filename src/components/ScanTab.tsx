@@ -1,0 +1,243 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import type { PlantImage } from "@/lib/types";
+
+type Capture = {
+  id: string;
+  dataUrl: string;
+  species: string | null;
+  note: string;
+  savedAt: number;
+};
+
+const MAX_SAVED = 12;
+const LS_KEY = "herbal-ph-captures";
+
+function loadCaptures(): Capture[] {
+  try {
+    return JSON.parse(localStorage.getItem(LS_KEY) ?? "[]") as Capture[];
+  } catch {
+    return [];
+  }
+}
+
+export default function ScanTab({ items }: { items: PlantImage[] }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const [pending, setPending] = useState<Blob | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [captures, setCaptures] = useState<Capture[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  if (!hydrated && typeof window !== "undefined") {
+    setCaptures(loadCaptures());
+    setHydrated(true);
+  }
+
+  const species = useMemo(() => {
+    const map = new Map<string, PlantImage>();
+    for (const i of items) if (!map.has(i.species)) map.set(i.species, i);
+    return [...map.values()].sort((a, b) => a.localName.localeCompare(b.localName));
+  }, [items]);
+
+  const pickedItem = useMemo(
+    () => species.find((s) => s.species === picked) ?? null,
+    [species, picked]
+  );
+
+  const onFile = (f: File | undefined) => {
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    setPreview(url);
+    setPending(f);
+    setPicked(null);
+    setNote("");
+  };
+
+  const save = () => {
+    if (!preview || !pending) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+        const cap: Capture = {
+          id: `${Date.now()}`,
+          dataUrl: c.toDataURL("image/webp", 0.72),
+          species: picked,
+          note: note.trim(),
+          savedAt: Date.now(),
+        };
+        setCaptures((prev) => {
+          const next = [cap, ...prev].slice(0, MAX_SAVED);
+          try {
+            localStorage.setItem(LS_KEY, JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+        URL.revokeObjectURL(preview);
+        setPreview(null);
+        setPending(null);
+        setPicked(null);
+        setNote("");
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(pending);
+  };
+
+  const remove = (id: string) =>
+    setCaptures((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
+  return (
+    <section className="space-y-6">
+      <div className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_2px_rgb(34_28_17/0.05)]">
+        <h2 className="font-display text-xl font-semibold italic">Photograph a plant</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-soft">
+          Capture or upload a photo, then compare it against the reference species below.
+          The app does not identify plants automatically — use the references to narrow it down,
+          and confirm with a licensed herbal practitioner before use.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => onFile(e.target.files?.[0])}
+          />
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="flex h-11 items-center gap-2 rounded-full bg-rust px-5 text-sm font-medium text-paper shadow-sm transition-all hover:-translate-y-0.5 hover:bg-rust-deep hover:shadow-md active:scale-95"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4.5 w-4.5">
+              <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+              <circle cx="12" cy="13.5" r="3.5" />
+            </svg>
+            Take photo
+          </button>
+          <button
+            onClick={() => {
+              const i = document.createElement("input");
+              i.type = "file";
+              i.accept = "image/*";
+              i.onchange = () => onFile(i.files?.[0]);
+              i.click();
+            }}
+            className="flex h-11 items-center gap-2 rounded-full border border-line bg-card px-5 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:border-rust/40 hover:shadow-md active:scale-95"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4.5 w-4.5">
+              <path d="M12 16V4m0 0-4 4m4-4 4 4" />
+              <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+            </svg>
+            Upload photo
+          </button>
+        </div>
+      </div>
+
+      {preview && (
+        <div className="rounded-2xl border border-line bg-card p-4 shadow-[0_1px_2px_rgb(34_28_17/0.05)] sm:p-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="overflow-hidden rounded-xl bg-line/50">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={preview} alt="Your plant" className="max-h-72 w-full object-contain" />
+            </div>
+            <div className="space-y-3">
+              <p className="text-sm font-semibold text-ink">Compare with a reference species</p>
+              <div className="grid grid-cols-3 gap-2">
+                {species.map((s) => (
+                  <button
+                    key={s.species}
+                    onClick={() => setPicked(picked === s.species ? null : s.species)}
+                    className={`overflow-hidden rounded-lg border text-left transition-all active:scale-95 ${
+                      picked === s.species
+                        ? "border-rust ring-2 ring-rust/40"
+                        : "border-line hover:border-rust/40"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/thumbs/${s.thumb}`} alt={s.species} className="aspect-square w-full object-cover" loading="lazy" />
+                    <p className="truncate px-1.5 py-1 text-[10px] font-medium text-soft">{s.localName}</p>
+                  </button>
+                ))}
+              </div>
+              {pickedItem && (
+                <div className="rounded-xl border border-moss/30 bg-moss/10 p-3 text-xs leading-relaxed">
+                  <p className="font-semibold text-ink">{pickedItem.species} · {pickedItem.localName}</p>
+                  <p className="mt-0.5 text-soft">{pickedItem.uses}</p>
+                </div>
+              )}
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Optional note (where found, condition…)"
+                className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-rust focus:ring-2 focus:ring-rust/25"
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={save}
+                  className="h-11 flex-1 rounded-full bg-rust text-sm font-medium text-paper shadow-sm transition-all hover:-translate-y-0.5 hover:bg-rust-deep hover:shadow-md active:scale-95"
+                >
+                  Save capture
+                </button>
+                <button
+                  onClick={() => {
+                    if (preview) URL.revokeObjectURL(preview);
+                    setPreview(null);
+                    setPending(null);
+                  }}
+                  className="h-11 rounded-full border border-line px-5 text-sm font-medium text-soft transition-all hover:text-ink active:scale-95"
+                >
+                  Discard
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {captures.length > 0 && (
+        <div>
+          <h3 className="font-display text-lg font-semibold italic">Saved captures</h3>
+          <p className="mt-0.5 text-xs text-soft">Stored on this device only · {captures.length}/{MAX_SAVED}</p>
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+            {captures.map((c) => (
+              <div key={c.id} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-line/50">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.dataUrl} alt="Saved plant capture" className="h-full w-full object-cover" />
+                {c.species && (
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pb-1 pt-4 text-[9px] font-semibold uppercase tracking-wide text-white">
+                    {species.find((s) => s.species === c.species)?.localName ?? c.species}
+                  </span>
+                )}
+                <button
+                  onClick={() => remove(c.id)}
+                  aria-label="Delete capture"
+                  className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-ink/60 text-paper opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-3.5 w-3.5">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

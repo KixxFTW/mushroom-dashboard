@@ -17,7 +17,7 @@ import {
 import type { PlantImage } from "@/lib/types";
 
 const PALETTE = [
-  "#9c4a1c", "#4a5d43", "#a97e22", "#5b6b7a", "#7a4a63",
+  "#4f7a38", "#4a5d43", "#96702a", "#5b6b7a", "#7a4a63",
   "#8a6d2f", "#3e5c50", "#96502f", "#6b4f2e", "#476b8a",
   "#7c5a2e", "#4f6e46", "#8a3b2e", "#5d6e3a", "#9c6b1e",
 ];
@@ -28,12 +28,12 @@ const LIGHT = {
   tooltipBg: "#fbf8f0",
   tooltipBorder: "#e0d7c2",
   tooltipText: "#221c11",
-  rust: "#9c4a1c",
+  rust: "#4f7a38",
   moss: "#4a5d43",
-  gold: "#a97e22",
-  cursorRust: "#9c4a1c",
+  gold: "#96702a",
+  cursorRust: "#4f7a38",
   cursorMoss: "#4a5d43",
-  cursorGold: "#a97e22",
+  cursorGold: "#96702a",
 };
 
 const DARK = {
@@ -42,12 +42,12 @@ const DARK = {
   tooltipBg: "#1f1a12",
   tooltipBorder: "#3d3420",
   tooltipText: "#ece2cd",
-  rust: "#d98d55",
+  rust: "#9cc383",
   moss: "#93a888",
-  gold: "#d9b45c",
-  cursorRust: "#d98d55",
+  gold: "#d4b264",
+  cursorRust: "#9cc383",
   cursorMoss: "#93a888",
-  cursorGold: "#d9b45c",
+  cursorGold: "#d4b264",
 };
 
 function useIsDark() {
