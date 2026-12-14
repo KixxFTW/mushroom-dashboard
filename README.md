@@ -28,11 +28,17 @@ Requires Node 20+, Python 3.10+, Pillow (`pip install pillow requests`).
 python scripts/fetch_dataset.py
 ```
 
+`scripts/train_classifier.mjs` embeds every dataset image with MobileNet (bundled in `public/models/mobilenet/`) and trains a softmax classifier head, writing `public/data/classifier.json` used by the on-device identifier. Re-run after dataset changes.
+
+```bash
+node scripts/train_classifier.mjs
+```
+
 `scripts/make_icons.py` regenerates the leaf icons (PWA + Android launcher).
 
 ## Features
 
-- Sidebar tabs: **Overview** (stat cards + charts), **Gallery** (search, species filter, sort, paginated lazy grid, detail modal with traditional-use info), **Plants** (per-species explorer), **Scan** (capture or upload a plant photo, compare against reference species, save captures on-device), **About** (dataset stats, license breakdown, safety cautions)
+- Sidebar tabs: **Overview** (stat cards + charts), **Gallery** (search, species filter, sort, paginated lazy grid, detail modal with traditional-use info), **Plants** (per-species explorer), **Scan** (capture or upload a plant photo, on-device AI species suggestion via MobileNet + trained classifier, compare against reference species, save captures on-device), **About** (dataset stats, license breakdown, safety cautions)
 - Dark mode, installable PWA with offline support (service worker precaches all thumbnails)
 - Per-image photographer credit and iNaturalist observation link
 - Caution flags for species with toxic compounds (e.g., *Catharanthus roseus*, *Calotropis gigantea*, *Quisqualis indica*)

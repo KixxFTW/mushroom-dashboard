@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { PlantImage } from "@/lib/types";
+import { identifyPlant, type Match } from "@/lib/identify";
 
 type Capture = {
   id: string;
@@ -29,6 +30,9 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
   const [note, setNote] = useState("");
   const [captures, setCaptures] = useState<Capture[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [matches, setMatches] = useState<Match[] | null>(null);
+  const [identifying, setIdentifying] = useState(false);
+  const [identifyError, setIdentifyError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (!hydrated && typeof window !== "undefined") {
@@ -42,6 +46,8 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
     return [...map.values()].sort((a, b) => a.localName.localeCompare(b.localName));
   }, [items]);
 
+  const speciesMeta = useMemo(() => new Map(items.map((i) => [i.species, i])), [items]);
+
   const pickedItem = useMemo(
     () => species.find((s) => s.species === picked) ?? null,
     [species, picked]
@@ -54,6 +60,26 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
     setPending(f);
     setPicked(null);
     setNote("");
+    setMatches(null);
+    setIdentifyError(false);
+  };
+
+  const runIdentify = async () => {
+    if (!preview || identifying) return;
+    setIdentifying(true);
+    setIdentifyError(false);
+    try {
+      const img = new Image();
+      img.src = preview;
+      await img.decode();
+      const result = await identifyPlant(img, speciesMeta);
+      setMatches(result);
+      if (result[0] && result[0].confidence > 0.35) setPicked(result[0].species);
+    } catch {
+      setIdentifyError(true);
+    } finally {
+      setIdentifying(false);
+    }
   };
 
   const save = () => {
@@ -106,9 +132,9 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
       <div className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_2px_rgb(34_28_17/0.05)]">
         <h2 className="font-display text-xl font-semibold italic">Photograph a plant</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-soft">
-          Capture or upload a photo, then compare it against the reference species below.
-          The app does not identify plants automatically — use the references to narrow it down,
-          and confirm with a licensed herbal practitioner before use.
+          Capture or upload a photo, then use on-device AI to suggest a species or compare it
+          against the references below. Suggestions are not identification — confirm with a
+          licensed herbal practitioner before use.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <input
@@ -156,7 +182,53 @@ export default function ScanTab({ items }: { items: PlantImage[] }) {
               <img src={preview} alt="Your plant" className="max-h-72 w-full object-contain" />
             </div>
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-ink">Compare with a reference species</p>
+              <div className="flex items-center gap-2">
+                <p className="flex-1 text-sm font-semibold text-ink">Compare with a reference species</p>
+                <button
+                  onClick={runIdentify}
+                  disabled={identifying}
+                  className="flex h-9 items-center gap-1.5 rounded-full bg-moss px-3.5 text-xs font-semibold text-paper transition-all hover:bg-moss/90 active:scale-95 disabled:opacity-60"
+                >
+                  {identifying ? (
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-paper/40 border-t-paper" />
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
+                      <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" />
+                    </svg>
+                  )}
+                  {identifying ? "Identifying…" : "Identify"}
+                </button>
+              </div>
+              {identifyError && (
+                <p className="rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-[#5c4a17] dark:text-gold">
+                  On-device identification failed to load. Check your connection once, then it works offline.
+                </p>
+              )}
+              {matches && (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-soft">AI suggestions</p>
+                  {matches.map((m) => (
+                    <button
+                      key={m.species}
+                      onClick={() => setPicked(m.species)}
+                      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-all active:scale-[0.98] ${
+                        picked === m.species ? "border-rust bg-rust/10" : "border-line bg-paper hover:border-rust/40"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-ink">
+                          {m.species}
+                          <span className="ml-1.5 font-sans text-xs font-normal text-moss">{m.localName}</span>
+                        </p>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line/70">
+                          <div className="h-full rounded-full bg-gradient-to-r from-moss to-gold" style={{ width: `${m.confidence * 100}%` }} />
+                        </div>
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-soft">{Math.round(m.confidence * 100)}%</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="grid grid-cols-3 gap-2">
                 {species.map((s) => (
                   <button
