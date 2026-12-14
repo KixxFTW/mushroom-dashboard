@@ -109,7 +109,15 @@ export default function ImageModal({
           />
           <Row label="Source" value={item.source} />
           {item.license && <Row label="License" value={item.license} />}
+          {item.observedOn && <Row label="Observed" value={item.observedOn} />}
         </div>
+
+        {item.attribution && (
+          <p className="mx-5 mt-3 text-xs leading-relaxed text-faint">
+            Photo: {item.attribution.replace(/^\(c\)\s*/i, "").split(",")[0].trim()}
+            {item.license ? ` · ${item.license.toUpperCase()}` : ""} · via iNaturalist
+          </p>
+        )}
 
         {GENUS_RISKS[item.genus] && (
           <p

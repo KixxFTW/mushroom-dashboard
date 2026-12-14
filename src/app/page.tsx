@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import rawMeta from "../../public/data/metadata.json";
 import type { MushroomImage } from "@/lib/types";
 import SummaryCards from "@/components/SummaryCards";
 import Gallery from "@/components/Gallery";
@@ -10,7 +11,18 @@ import AboutTab from "@/components/AboutTab";
 import Sidebar from "@/components/Sidebar";
 import ThemeToggle from "@/components/ThemeToggle";
 
-const Charts = dynamic(() => import("@/components/Charts"), { ssr: false });
+const Charts = dynamic(() => import("@/components/Charts"), {
+  ssr: false,
+  loading: () => (
+    <div className="grid gap-4 lg:grid-cols-2">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="h-64 animate-pulse rounded-2xl border border-line bg-card" />
+      ))}
+    </div>
+  ),
+});
+
+const ITEMS = rawMeta as unknown as MushroomImage[];
 
 type Tab = "overview" | "gallery" | "genera" | "about";
 
@@ -41,21 +53,11 @@ const HEADINGS: Record<Tab, { title: string; sub: string }> = {
 };
 
 export default function Home() {
-  const [items, setItems] = useState<MushroomImage[] | null>(null);
-  const [error, setError] = useState(false);
   const [tab, setTab] = useState<Tab>("overview");
   const [genus, setGenus] = useState("All");
   const [navOpen, setNavOpen] = useState(false);
 
-  useEffect(() => {
-    fetch("/data/metadata.json")
-      .then((r) => {
-        if (!r.ok) throw new Error(String(r.status));
-        return r.json();
-      })
-      .then(setItems)
-      .catch(() => setError(true));
-  }, []);
+  const items = ITEMS;
 
   const openGenus = (g: string) => {
     setGenus(g);
@@ -93,27 +95,13 @@ export default function Home() {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-10">
           <div className="mb-8 hidden lg:block">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">
-              {items ? `${items.length.toLocaleString()} photographs · 24 genera` : "Loading dataset…"}
+              {items.length.toLocaleString()} photographs · 24 genera
             </p>
             <h1 className="font-display mt-2 text-4xl font-semibold leading-[1.05] tracking-tight xl:text-5xl">
               {heading.title}
             </h1>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-soft">{heading.sub}</p>
           </div>
-
-          {error && (
-            <p className="rounded-2xl border border-red-300/60 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-200">
-              Could not load the dataset metadata. Make sure the app is served from its root directory.
-            </p>
-          )}
-
-          {items === null && !error && (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-24 animate-pulse rounded-2xl bg-card" />
-              ))}
-            </div>
-          )}
 
           {items && (
             <>

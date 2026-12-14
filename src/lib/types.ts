@@ -10,4 +10,6 @@ export type MushroomImage = {
   source: string;
   license: string;
   obsId: number;
+  attribution?: string;
+  observedOn?: string;
 };

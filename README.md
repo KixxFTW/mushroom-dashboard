@@ -28,7 +28,7 @@ npm run dev        # dev server at http://localhost:3000
 - **Source:** [iNaturalist](https://www.inaturalist.org/) open data, via the [iNaturalist API](https://api.inaturalist.org/v1)
 - **Selection:** 1,000 research-grade observations with photos, balanced across 24 genera (~42 images per genus): Amanita, Agaricus, Russula, Lactarius, Boletus, Suillus, Cortinarius, Entoloma, Clitocybe, Marasmius, Mycena, Pluteus, Tricholoma, Hygrocybe, Coprinopsis, Leccinum, Ramaria, Morchella, Helvella, Calvatia, Lycoperdon, Paxillus, Pholiota, Stropharia
 - **License:** Images are contributed by iNaturalist observers under Creative Commons licenses — predominantly **CC-BY-NC**, with some CC-BY, CC0, and CC-BY-NC-SA (per-image license recorded in `public/data/metadata.json`). iNaturalist observation data is released under CC0 / CC-BY.
-- **Processing:** Downloaded at large size, resized to max 512px, converted to WebP (quality 82); 128px WebP thumbnails generated alongside.
+- **Processing:** Downloaded at large size, resized to max 512px, converted to WebP (quality 82); 128px WebP thumbnails generated alongside. Photographer attribution and observation date are stored per image (`scripts/enrich_metadata.py`).
 
 ## Project structure
 

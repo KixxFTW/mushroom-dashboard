@@ -63,8 +63,9 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
       <div className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_2px_rgb(34_28_17/0.05)]">
         <h3 className="font-display text-lg font-semibold italic">Licensing</h3>
         <p className="mt-2 text-sm leading-relaxed text-soft">
-          Photos are contributed by iNaturalist observers under Creative Commons licences. The
-          per-image licence is shown in each image's detail view and recorded in{" "}
+          Photos are contributed by iNaturalist observers under Creative Commons licences — each
+          image's photographer is credited in its detail view. Licences and observation dates are
+          recorded in{" "}
           <code className="rounded-md bg-paper px-1.5 py-0.5 font-mono text-xs text-ink">metadata.json</code>.
         </p>
         <ul className="mt-4 space-y-2">

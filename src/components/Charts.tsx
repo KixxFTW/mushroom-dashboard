@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -22,15 +22,45 @@ const PALETTE = [
   "#7c5a2e", "#4f6e46", "#8a3b2e", "#5d6e3a", "#9c6b1e",
 ];
 
-const AXIS = { fontSize: 11, fill: "#988b74" };
-const GRID = "#e0d7c2";
-const TOOLTIP_STYLE = {
-  borderRadius: 14,
-  border: "1px solid #e0d7c2",
-  background: "#fbf8f0",
-  fontSize: 12,
-  boxShadow: "0 8px 24px -8px rgb(34 28 17 / 0.2)",
+const LIGHT = {
+  axis: "#988b74",
+  grid: "#e0d7c2",
+  tooltipBg: "#fbf8f0",
+  tooltipBorder: "#e0d7c2",
+  tooltipText: "#221c11",
+  rust: "#9c4a1c",
+  moss: "#4a5d43",
+  gold: "#a97e22",
+  cursorRust: "#9c4a1c",
+  cursorMoss: "#4a5d43",
+  cursorGold: "#a97e22",
 };
+
+const DARK = {
+  axis: "#8d8069",
+  grid: "#352b1c",
+  tooltipBg: "#1f1a12",
+  tooltipBorder: "#3d3420",
+  tooltipText: "#ece2cd",
+  rust: "#d98d55",
+  moss: "#93a888",
+  gold: "#d9b45c",
+  cursorRust: "#d98d55",
+  cursorMoss: "#93a888",
+  cursorGold: "#d9b45c",
+};
+
+function useIsDark() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const el = document.documentElement;
+    setDark(el.classList.contains("dark"));
+    const obs = new MutationObserver(() => setDark(el.classList.contains("dark")));
+    obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
+  return dark;
+}
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -55,6 +85,22 @@ function histogram(values: number[], bins: number, min: number, max: number) {
 }
 
 export default function Charts({ items }: { items: MushroomImage[] }) {
+  const dark = useIsDark();
+  const c = dark ? DARK : LIGHT;
+
+  const axis = useMemo(() => ({ fontSize: 11, fill: c.axis }), [c.axis]);
+  const tooltipStyle = useMemo(
+    () => ({
+      borderRadius: 14,
+      border: `1px solid ${c.tooltipBorder}`,
+      background: c.tooltipBg,
+      color: c.tooltipText,
+      fontSize: 12,
+      boxShadow: "0 8px 24px -8px rgb(0 0 0 / 0.25)",
+    }),
+    [c]
+  );
+
   const genusCounts = useMemo(() => {
     const map = new Map<string, { count: number; brightness: number }>();
     for (const i of items) {
@@ -100,18 +146,18 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={genusCounts} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-                <XAxis dataKey="genus" tick={AXIS} interval={0} angle={-35} textAnchor="end" height={60} />
-                <YAxis tick={AXIS} domain={[0, 255]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={c.grid} vertical={false} />
+                <XAxis dataKey="genus" tick={axis} interval={0} angle={-35} textAnchor="end" height={60} />
+                <YAxis tick={axis} domain={[0, 255]} />
                 <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  cursor={{ fill: "#9c4a1c", fillOpacity: 0.06 }}
+                  contentStyle={tooltipStyle}
+                  cursor={{ fill: c.cursorRust, fillOpacity: 0.08 }}
                   formatter={(v, _n, p) => [
                     `${typeof v === "number" ? v : Number(v)} / 255 · ${(p?.payload as { count?: number })?.count ?? ""} photos`,
                     "mean brightness",
                   ]}
                 />
-                <Bar dataKey="brightness" fill="#9c4a1c" radius={[5, 5, 0, 0]} maxBarSize={22} />
+                <Bar dataKey="brightness" fill={c.rust} radius={[5, 5, 0, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -126,8 +172,8 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
                     <Cell key={p.name} fill={p.fill} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" iconSize={8} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={{ fontSize: 11, color: c.axis }} iconType="circle" iconSize={8} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -139,11 +185,11 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={brightnessData} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-                <XAxis dataKey="label" tick={AXIS} interval={1} />
-                <YAxis tick={AXIS} allowDecimals={false} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#4a5d43", fillOpacity: 0.08 }} />
-                <Bar dataKey="count" fill="#4a5d43" radius={[5, 5, 0, 0]} maxBarSize={26} />
+                <CartesianGrid strokeDasharray="3 3" stroke={c.grid} vertical={false} />
+                <XAxis dataKey="label" tick={axis} interval={1} />
+                <YAxis tick={axis} allowDecimals={false} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: c.cursorMoss, fillOpacity: 0.1 }} />
+                <Bar dataKey="count" fill={c.moss} radius={[5, 5, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -153,11 +199,11 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={sizeData} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-                <XAxis dataKey="label" tick={AXIS} interval={1} angle={-30} textAnchor="end" height={50} />
-                <YAxis tick={AXIS} allowDecimals={false} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#a97e22", fillOpacity: 0.1 }} />
-                <Bar dataKey="count" fill="#a97e22" radius={[5, 5, 0, 0]} maxBarSize={26} />
+                <CartesianGrid strokeDasharray="3 3" stroke={c.grid} vertical={false} />
+                <XAxis dataKey="label" tick={axis} interval={1} angle={-30} textAnchor="end" height={50} />
+                <YAxis tick={axis} allowDecimals={false} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: c.cursorGold, fillOpacity: 0.12 }} />
+                <Bar dataKey="count" fill={c.gold} radius={[5, 5, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           </div>
