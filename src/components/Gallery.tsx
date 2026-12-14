@@ -6,11 +6,28 @@ import ImageModal from "./ImageModal";
 
 const PAGE_SIZE = 48;
 
-export default function Gallery({ items }: { items: MushroomImage[] }) {
-  const [genus, setGenus] = useState<string>("All");
+type SortKey = "genus" | "brightness" | "fileSize" | "id";
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "genus", label: "Genus" },
+  { key: "brightness", label: "Brightness" },
+  { key: "fileSize", label: "File size" },
+  { key: "id", label: "ID" },
+];
+
+export default function Gallery({
+  items,
+  genus,
+  onGenusChange,
+}: {
+  items: MushroomImage[];
+  genus: string;
+  onGenusChange: (g: string) => void;
+}) {
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortKey>("genus");
   const [visible, setVisible] = useState(PAGE_SIZE);
-  const [selected, setSelected] = useState<MushroomImage | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const genera = useMemo(() => {
@@ -21,18 +38,30 @@ export default function Gallery({ items }: { items: MushroomImage[] }) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter(
+    const list = items.filter(
       (i) =>
         (genus === "All" || i.genus === genus) &&
         (!q || i.genus.toLowerCase().includes(q) || i.id.toLowerCase().includes(q))
     );
-  }, [items, genus, query]);
+    const val = (i: MushroomImage) =>
+      sort === "brightness"
+        ? (typeof i.brightness === "number" ? i.brightness : 0)
+        : sort === "fileSize"
+          ? i.fileSize
+          : i[sort];
+    return [...list].sort((a, b) => {
+      const va = val(a);
+      const vb = val(b);
+      return typeof va === "number" && typeof vb === "number" ? vb - va : String(va).localeCompare(String(vb));
+    });
+  }, [items, genus, query, sort]);
 
   const shown = filtered.slice(0, visible);
 
   useEffect(() => {
     setVisible(PAGE_SIZE);
-  }, [genus, query]);
+    setSelected(null);
+  }, [genus, query, sort]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -65,6 +94,18 @@ export default function Gallery({ items }: { items: MushroomImage[] }) {
             className="h-11 w-full rounded-xl border border-stone-300 bg-white pl-10 pr-3 text-sm outline-none placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
           />
         </div>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortKey)}
+          aria-label="Sort images"
+          className="h-11 rounded-xl border border-stone-300 bg-white px-3 text-sm dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+        >
+          {SORTS.map((s) => (
+            <option key={s.key} value={s.key}>
+              Sort: {s.label}
+            </option>
+          ))}
+        </select>
         <p className="shrink-0 text-xs text-stone-500 dark:text-stone-400">
           {filtered.length.toLocaleString()} of {items.length.toLocaleString()} images
         </p>
@@ -74,7 +115,7 @@ export default function Gallery({ items }: { items: MushroomImage[] }) {
         {["All", ...genera.map(([g]) => g)].map((g) => (
           <button
             key={g}
-            onClick={() => setGenus(g)}
+            onClick={() => onGenusChange(g)}
             className={`h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${
               genus === g
                 ? "border-amber-700 bg-amber-700 text-white dark:border-amber-500 dark:bg-amber-600"
@@ -87,10 +128,10 @@ export default function Gallery({ items }: { items: MushroomImage[] }) {
       </div>
 
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
-        {shown.map((item) => (
+        {shown.map((item, idx) => (
           <button
             key={item.id}
-            onClick={() => setSelected(item)}
+            onClick={() => setSelected(idx)}
             className="group relative aspect-square overflow-hidden rounded-xl bg-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-600 dark:bg-stone-800"
             aria-label={`${item.genus} image ${item.id}`}
           >
@@ -126,7 +167,21 @@ export default function Gallery({ items }: { items: MushroomImage[] }) {
         </p>
       )}
 
-      {selected && <ImageModal item={selected} onClose={() => setSelected(null)} />}
+      {selected !== null && filtered[selected] && (
+        <ImageModal
+          item={filtered[selected]}
+          index={selected}
+          total={filtered.length}
+          onNavigate={(d) =>
+            setSelected((s) => {
+              if (s === null) return s;
+              const n = (s + d + filtered.length) % filtered.length;
+              return n;
+            })
+          }
+          onClose={() => setSelected(null)}
+        />
+      )}
     </section>
   );
 }

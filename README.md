@@ -6,11 +6,12 @@ A mobile-first dashboard for exploring a dataset of 1,000 mushroom images across
 
 ## Features
 
-- Summary cards: total images, genera count, average resolution, average file size
-- Bar chart: images per genus
-- Pie chart: genus share
-- Histograms: mean-brightness and file-size distributions
-- Gallery: lazy-loaded, paginated thumbnail grid with genus filter chips, search, and tap-to-open detail view with full metadata
+- Sidebar navigation (drawer on mobile, fixed sidebar on desktop) with four tabs:
+  - **Overview** — summary cards and all charts
+  - **Gallery** — lazy-loaded, paginated thumbnail grid with genus filter chips, search, sort (genus / brightness / file size / ID), and tap-to-open detail view
+  - **Genera** — per-genus explorer cards (count, avg file size, avg brightness) that jump into the filtered gallery
+  - **About** — dataset stats, licensing breakdown, and disclaimer
+- Image detail modal: prev/next navigation (buttons, arrow keys, swipe-wrap), full metadata, iNaturalist observation link, and image download
 - Dark mode toggle (persisted, respects system preference)
 - Installable PWA with offline support via service worker
 - Responsive from 360px, 44px+ touch targets
@@ -90,7 +91,10 @@ adb install -r mushroom-dashboard-debug.apk
 
 Verified on an Android emulator (`Medium_Phone_API_37.0`, API 37, 1080x2400). Screenshots in `screenshots/`:
 
-- `shot1-home.png` — dashboard top: summary cards, bar chart, pie chart
-- `shot2-dark.png` — dark mode
-- `shot3-gallery.png` — scrolled gallery with thumbnails
-- `shot4-modal.png` — image detail modal with metadata
+- `tab-overview.png` — overview tab: summary cards, bar chart, pie chart
+- `tab-menu.png` — mobile navigation drawer
+- `tab-genera.png` — genera explorer tab
+- `tab-gallery.png` — gallery tab with thumbnails
+- `tab-modal.png` — image detail modal with metadata and navigation
+- `tab-about.png` — about tab with dataset stats and licensing
+- `shot1-home.png` … `shot4-modal.png` — earlier single-page layout captures
