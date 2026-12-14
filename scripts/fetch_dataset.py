@@ -9,8 +9,22 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from PIL import Image
 
-BASE = "https://api.inaturalist.org/v1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load_env():
+    env_path = os.path.join(ROOT, ".env")
+    if os.path.exists(env_path):
+        for line in open(env_path, encoding="utf-8"):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+load_env()
+
+BASE = os.environ.get("INATURALIST_API_BASE", "https://api.inaturalist.org/v1")
 IMG_DIR = os.path.join(ROOT, "public", "images")
 THUMB_DIR = os.path.join(ROOT, "public", "thumbs")
 META_PATH = os.path.join(ROOT, "public", "data", "metadata.json")

@@ -6,7 +6,20 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META = os.path.join(ROOT, "public", "data", "metadata.json")
-BASE = "https://api.inaturalist.org/v1"
+
+
+def load_env():
+    env_path = os.path.join(ROOT, ".env")
+    if os.path.exists(env_path):
+        for line in open(env_path, encoding="utf-8"):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+load_env()
+BASE = os.environ.get("INATURALIST_API_BASE", "https://api.inaturalist.org/v1")
 CHUNK = 200
 
 session = requests.Session()

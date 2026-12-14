@@ -56,7 +56,7 @@ mushroom-dashboard-debug.apk
 python scripts/fetch_dataset.py
 ```
 
-Requires Python 3.11+ with `requests` and `Pillow`. The script queries iNaturalist for genus taxa, collects photo candidates from research-grade observations, downloads and converts images to WebP + thumbnails, and writes `public/data/metadata.json` (id, filename, genus, width, height, file size, mean brightness, source, license, observation id).
+Requires Python 3.11+ with `requests` and `Pillow`. The iNaturalist API base URL is configured in `.env` (`INATURALIST_API_BASE`, see `.env.example`); both scripts load it automatically and fall back to the public API if unset. The script queries iNaturalist for genus taxa, collects photo candidates from research-grade observations, downloads and converts images to WebP + thumbnails, and writes `public/data/metadata.json` (id, filename, genus, width, height, file size, mean brightness, source, license, observation id).
 
 ## Build (web / PWA)
 
