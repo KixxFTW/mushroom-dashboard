@@ -55,11 +55,8 @@ export default function Sidebar({ nav, tabs, open, onClose }: Props) {
   const content = (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 px-5 pb-8 pt-7">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rust text-paper shadow-sm">
-          <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
-            <path d="M12 2a8 8 0 0 0-8 8c0 3.4 2 6 4 8h8c2-2 4-4.6 4-8a8 8 0 0 0-8-8Zm0 4a2 2 0 0 1 2 2 2 2 0 0 1-4 0 2 2 0 0 1 2-2Zm-4 10c.5-1.5 2-2.5 4-2.5s3.5 1 4 2.5H8Z" />
-          </svg>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/icon-192.png" alt="" className="h-11 w-11 rounded-2xl shadow-sm" />
         <div>
           <p className="font-display text-lg font-semibold italic leading-tight">Mushroom Survey</p>
           <p className="text-xs text-soft">
