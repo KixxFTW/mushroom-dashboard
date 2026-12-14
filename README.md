@@ -98,3 +98,4 @@ Verified on an Android emulator (`Medium_Phone_API_37.0`, API 37, 1080x2400). Sc
 - `tab-modal.png` — image detail modal with metadata and navigation
 - `tab-about.png` — about tab with dataset stats and licensing
 - `shot1-home.png` … `shot4-modal.png` — earlier single-page layout captures
+- `ui2-overview.png`, `ui2-gallery.png`, `ui2-menu.png` — redesigned UI (editorial serif + earthy palette)

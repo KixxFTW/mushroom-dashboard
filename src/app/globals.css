@@ -2,14 +2,73 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --paper: #f2ede1;
+  --card: #fbf8f0;
+  --ink: #221c11;
+  --soft: #6e6350;
+  --faint: #988b74;
+  --line: #e0d7c2;
+  --rust: #9c4a1c;
+  --rust-deep: #7c3a14;
+  --moss: #4a5d43;
+  --gold: #a97e22;
+}
+
+.dark {
+  --paper: #16120d;
+  --card: #1f1a12;
+  --ink: #ece2cd;
+  --soft: #a89a7d;
+  --faint: #7d7159;
+  --line: #352b1c;
+  --rust: #d98d55;
+  --rust-deep: #e5a26e;
+  --moss: #93a888;
+  --gold: #d9b45c;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-rust: var(--rust);
+  --color-rust-deep: var(--rust-deep);
+  --color-moss: var(--moss);
+  --color-gold: var(--gold);
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   overscroll-behavior-y: none;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgb(156 74 28 / 0.05), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 0%, rgb(74 93 67 / 0.05), transparent);
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgb(217 141 85 / 0.06), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 0%, rgb(147 168 136 / 0.05), transparent);
+}
+
+::selection {
+  background: var(--rust);
+  color: var(--paper);
 }
 
 img {
   content-visibility: auto;
+}
+
+.font-display {
+  font-optical-sizing: auto;
 }

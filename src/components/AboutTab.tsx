@@ -16,16 +16,19 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
   const totalSize = items.reduce((s, i) => s + i.fileSize, 0);
 
   return (
-    <section className="max-w-2xl space-y-6">
+    <section className="max-w-2xl space-y-8">
       <div>
-        <h2 className="text-lg font-bold">About this dataset</h2>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rust">Provenance</p>
+        <h2 className="font-display mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+          Where this data comes from
+        </h2>
+        <p className="mt-3 text-[15px] leading-relaxed text-soft">
           This dashboard visualizes 1,000 mushroom photographs sourced from{" "}
           <a
             href="https://www.inaturalist.org/"
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-amber-700 underline underline-offset-2 dark:text-amber-400"
+            className="font-medium text-rust underline decoration-rust/40 underline-offset-4 transition-colors hover:decoration-rust"
           >
             iNaturalist
           </a>
@@ -34,34 +37,52 @@ export default function AboutTab({ items }: { items: MushroomImage[] }) {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
-        <h3 className="text-sm font-semibold">Dataset stats</h3>
-        <dl className="mt-3 space-y-2 text-sm">
-          <div className="flex justify-between"><dt className="text-stone-500 dark:text-stone-400">Images</dt><dd className="font-medium tabular-nums">{items.length.toLocaleString()}</dd></div>
-          <div className="flex justify-between"><dt className="text-stone-500 dark:text-stone-400">Genera</dt><dd className="font-medium tabular-nums">{new Set(items.map((i) => i.genus)).size}</dd></div>
-          <div className="flex justify-between"><dt className="text-stone-500 dark:text-stone-400">Total image data</dt><dd className="font-medium tabular-nums">{(totalSize / 1024 / 1024).toFixed(1)} MB</dd></div>
-          <div className="flex justify-between"><dt className="text-stone-500 dark:text-stone-400">Format</dt><dd className="font-medium">WebP, max 512px + 128px thumbs</dd></div>
+      <div className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_2px_rgb(34_28_17/0.05)]">
+        <h3 className="font-display text-lg font-semibold italic">Dataset at a glance</h3>
+        <dl className="mt-4 divide-y divide-line/70 text-sm">
+          <div className="flex items-baseline justify-between py-2.5">
+            <dt className="text-soft">Photographs</dt>
+            <dd className="font-display text-lg font-semibold tabular-nums">{items.length.toLocaleString()}</dd>
+          </div>
+          <div className="flex items-baseline justify-between py-2.5">
+            <dt className="text-soft">Genera</dt>
+            <dd className="font-display text-lg font-semibold tabular-nums">{new Set(items.map((i) => i.genus)).size}</dd>
+          </div>
+          <div className="flex items-baseline justify-between py-2.5">
+            <dt className="text-soft">Total image data</dt>
+            <dd className="font-display text-lg font-semibold tabular-nums">{(totalSize / 1024 / 1024).toFixed(1)} MB</dd>
+          </div>
+          <div className="flex items-baseline justify-between py-2.5">
+            <dt className="text-soft">Format</dt>
+            <dd className="text-right text-sm font-medium">WebP · max 512px + 128px thumbs</dd>
+          </div>
         </dl>
       </div>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
-        <h3 className="text-sm font-semibold">Licensing</h3>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-          Photos are contributed by iNaturalist observers under Creative Commons licenses. The
-          per-image license is shown in each image's detail view and recorded in{" "}
-          <code className="rounded bg-stone-100 px-1 text-xs dark:bg-stone-800">metadata.json</code>.
+      <div className="rounded-2xl border border-line bg-card p-5 shadow-[0_1px_2px_rgb(34_28_17/0.05)]">
+        <h3 className="font-display text-lg font-semibold italic">Licensing</h3>
+        <p className="mt-2 text-sm leading-relaxed text-soft">
+          Photos are contributed by iNaturalist observers under Creative Commons licences. The
+          per-image licence is shown in each image's detail view and recorded in{" "}
+          <code className="rounded-md bg-paper px-1.5 py-0.5 font-mono text-xs text-ink">metadata.json</code>.
         </p>
-        <ul className="mt-3 space-y-1.5">
-          {licenseCounts.map(([lic, n]) => (
-            <li key={lic} className="flex items-center justify-between text-sm">
-              <span className="font-mono text-xs">{lic}</span>
-              <span className="tabular-nums text-stone-500 dark:text-stone-400">{n}</span>
+        <ul className="mt-4 space-y-2">
+          {licenseCounts.map(([lic, n], i) => (
+            <li key={lic} className="flex items-center gap-3 text-sm">
+              <span className="w-24 shrink-0 font-mono text-xs text-soft">{lic}</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/70">
+                <div
+                  className="h-full rounded-full bg-rust/80"
+                  style={{ width: `${(n / items.length) * 100}%`, opacity: 1 - i * 0.12 }}
+                />
+              </div>
+              <span className="w-10 text-right tabular-nums text-soft">{n}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+      <div className="rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm leading-relaxed text-[#5c4a17] dark:text-gold">
         <strong>Disclaimer:</strong> This dashboard is for visualizing an image dataset only. It is not
         a field guide and must not be used to identify edible or poisonous mushrooms. Never consume
         wild mushrooms based on photographs or this app — always consult a qualified mycologist.

@@ -82,7 +82,7 @@ export default function Gallery({
     <section className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
@@ -91,14 +91,14 @@ export default function Gallery({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search genus or ID…"
-            className="h-11 w-full rounded-xl border border-stone-300 bg-white pl-10 pr-3 text-sm outline-none placeholder:text-stone-400 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+            className="h-11 w-full rounded-xl border border-line bg-card pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-faint focus:border-rust focus:ring-2 focus:ring-rust/25"
           />
         </div>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
           aria-label="Sort images"
-          className="h-11 rounded-xl border border-stone-300 bg-white px-3 text-sm dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+          className="h-11 rounded-xl border border-line bg-card px-3 text-sm text-ink transition-colors focus:border-rust focus:outline-none"
         >
           {SORTS.map((s) => (
             <option key={s.key} value={s.key}>
@@ -106,8 +106,8 @@ export default function Gallery({
             </option>
           ))}
         </select>
-        <p className="shrink-0 text-xs text-stone-500 dark:text-stone-400">
-          {filtered.length.toLocaleString()} of {items.length.toLocaleString()} images
+        <p className="shrink-0 text-xs tabular-nums text-soft">
+          {filtered.length.toLocaleString()} of {items.length.toLocaleString()}
         </p>
       </div>
 
@@ -116,10 +116,10 @@ export default function Gallery({
           <button
             key={g}
             onClick={() => onGenusChange(g)}
-            className={`h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${
+            className={`h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-all duration-200 active:scale-95 ${
               genus === g
-                ? "border-amber-700 bg-amber-700 text-white dark:border-amber-500 dark:bg-amber-600"
-                : "border-stone-300 bg-white text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+                ? "border-rust bg-rust text-paper shadow-sm"
+                : "border-line bg-card text-soft hover:-translate-y-0.5 hover:border-rust/40 hover:text-ink"
             }`}
           >
             {g}
@@ -132,7 +132,7 @@ export default function Gallery({
           <button
             key={item.id}
             onClick={() => setSelected(idx)}
-            className="group relative aspect-square overflow-hidden rounded-xl bg-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-600 dark:bg-stone-800"
+            className="group relative aspect-square overflow-hidden rounded-xl bg-line/60 focus:outline-none focus:ring-2 focus:ring-rust"
             aria-label={`${item.genus} image ${item.id}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -141,10 +141,12 @@ export default function Gallery({
               alt={item.genus}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
             />
-            <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-left text-[10px] font-medium text-white">
-              {item.genus}
+            <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/75 via-black/30 to-transparent px-1.5 pb-1.5 pt-5">
+              <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-white/95">
+                {item.genus}
+              </span>
             </span>
           </button>
         ))}
@@ -154,17 +156,15 @@ export default function Gallery({
         <div ref={sentinelRef} className="flex justify-center py-4">
           <button
             onClick={() => setVisible((v) => Math.min(v + PAGE_SIZE, filtered.length))}
-            className="h-11 rounded-full border border-stone-300 bg-white px-6 text-sm font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800"
+            className="h-11 rounded-full border border-line bg-card px-6 text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-rust/40 hover:shadow-md active:scale-95"
           >
-            Load more ({filtered.length - shown.length} remaining)
+            Load more · {filtered.length - shown.length} remaining
           </button>
         </div>
       )}
 
       {filtered.length === 0 && (
-        <p className="py-12 text-center text-sm text-stone-500 dark:text-stone-400">
-          No images match your filters.
-        </p>
+        <p className="py-12 text-center text-sm text-soft">No photographs match those filters.</p>
       )}
 
       {selected !== null && filtered[selected] && (
@@ -175,8 +175,7 @@ export default function Gallery({
           onNavigate={(d) =>
             setSelected((s) => {
               if (s === null) return s;
-              const n = (s + d + filtered.length) % filtered.length;
-              return n;
+              return (s + d + filtered.length) % filtered.length;
             })
           }
           onClose={() => setSelected(null)}

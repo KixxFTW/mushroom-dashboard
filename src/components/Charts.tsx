@@ -17,24 +17,25 @@ import {
 import type { MushroomImage } from "@/lib/types";
 
 const PALETTE = [
-  "#b45309", "#15803d", "#1d4ed8", "#7c3aed", "#be185d",
-  "#0f766e", "#a16207", "#4338ca", "#c2410c", "#4d7c0f",
-  "#0369a1", "#86198f", "#9a3412", "#166534", "#6d28d9",
+  "#9c4a1c", "#4a5d43", "#a97e22", "#5b6b7a", "#7a4a63",
+  "#8a6d2f", "#3e5c50", "#96502f", "#6b4f2e", "#476b8a",
+  "#7c5a2e", "#4f6e46", "#8a3b2e", "#5d6e3a", "#9c6b1e",
 ];
 
-const AXIS = { fontSize: 11, fill: "#78716c" };
-const GRID = "#e7e5e4";
+const AXIS = { fontSize: 11, fill: "#988b74" };
+const GRID = "#e0d7c2";
 const TOOLTIP_STYLE = {
-  borderRadius: 12,
-  border: "1px solid #d6d3d1",
-  background: "#fff",
+  borderRadius: 14,
+  border: "1px solid #e0d7c2",
+  background: "#fbf8f0",
   fontSize: 12,
+  boxShadow: "0 8px 24px -8px rgb(34 28 17 / 0.2)",
 };
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900">
-      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
+    <div className="rounded-2xl border border-line bg-card p-4 shadow-[0_1px_2px_rgb(34_28_17/0.05)] sm:p-5">
+      <h3 className="font-display mb-3 text-base font-semibold italic">{title}</h3>
       {children}
     </div>
   );
@@ -90,31 +91,31 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
   return (
     <section className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Images per genus">
+        <ChartCard title="Photographs per genus">
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={genusCounts} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
                 <XAxis dataKey="genus" tick={AXIS} interval={0} angle={-35} textAnchor="end" height={60} />
                 <YAxis tick={AXIS} allowDecimals={false} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="count" fill="#b45309" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#9c4a1c", fillOpacity: 0.06 }} />
+                <Bar dataKey="count" fill="#9c4a1c" radius={[5, 5, 0, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
-        <ChartCard title="Genus share">
+        <ChartCard title="Share of the collection">
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={pieData} dataKey="value" nameKey="name" innerRadius="45%" outerRadius="75%" paddingAngle={2}>
+                <Pie data={pieData} dataKey="value" nameKey="name" innerRadius="48%" outerRadius="72%" paddingAngle={2.5} strokeWidth={0}>
                   {pieData.map((p) => (
                     <Cell key={p.name} fill={p.fill} />
                   ))}
                 </Pie>
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 11 }} iconType="circle" iconSize={8} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -122,29 +123,29 @@ export default function Charts({ items }: { items: MushroomImage[] }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Brightness distribution">
+        <ChartCard title="Mean brightness">
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={brightnessData} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
                 <XAxis dataKey="label" tick={AXIS} interval={1} />
                 <YAxis tick={AXIS} allowDecimals={false} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="count" fill="#1d4ed8" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#4a5d43", fillOpacity: 0.08 }} />
+                <Bar dataKey="count" fill="#4a5d43" radius={[5, 5, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
-        <ChartCard title="File size distribution">
+        <ChartCard title="File size">
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={sizeData} margin={{ left: -20, right: 4, top: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
                 <XAxis dataKey="label" tick={AXIS} interval={1} angle={-30} textAnchor="end" height={50} />
                 <YAxis tick={AXIS} allowDecimals={false} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="count" fill="#0f766e" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: "#a97e22", fillOpacity: 0.1 }} />
+                <Bar dataKey="count" fill="#a97e22" radius={[5, 5, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           </div>
