@@ -4,6 +4,13 @@ A mobile-first dashboard for exploring a dataset of 1,000 mushroom images across
 
 > **Disclaimer:** This dashboard is for visualizing image data only. It is not a field guide and must not be used to identify edible or poisonous mushrooms. Never consume wild mushrooms based on photographs or this app — always consult a qualified mycologist.
 
+## Setup
+
+```bash
+npm install
+npm run dev        # dev server at http://localhost:3000
+```
+
 ## Features
 
 - Sidebar navigation (drawer on mobile, fixed sidebar on desktop) with four tabs:
@@ -41,13 +48,6 @@ scripts/
 android/           # Capacitor Android project
 screenshots/       # emulator screenshots
 mushroom-dashboard-debug.apk
-```
-
-## Setup
-
-```bash
-npm install
-npm run dev        # dev server at http://localhost:3000
 ```
 
 ## Data pipeline
