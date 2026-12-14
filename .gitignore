@@ -8,4 +8,4 @@ android/local.properties
 *.apk
 .DS_Store
 __pycache__/
-scripts/.embeddings-cache.json
+scripts/.embeddings-cache*.json
